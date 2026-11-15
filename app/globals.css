@@ -785,13 +785,20 @@ input[type=checkbox]:checked {
 }
 
 input[type=checkbox]:checked::after {
+  /* Drawn as an SVG mask (not a rotated border + animation) so it renders the
+     same on slow / quirky mobile GPUs. */
   content: "";
-  width: 9px;
-  height: 17px;
-  border: solid var(--on);
-  border-width: 0 4px 4px 0;
-  transform: rotate(45deg) translate(-1px, -1px);
-  animation: check-pop var(--motion-base) var(--ease-emphasized) both;
+  width: 22px;
+  height: 22px;
+  background-color: var(--on);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5 10-11' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  input[type=checkbox] { forced-color-adjust: none; border-color: ButtonText; }
+  input[type=checkbox]:checked { background: Highlight; border-color: Highlight; }
+  input[type=checkbox]:checked::after { background-color: HighlightText; }
 }
 
 .txt {

@@ -121,6 +121,20 @@ export default function ChecklistPage() {
     } catch {}
   }, []);
 
+  // Re-apply the accent colors when the phone switches light/dark, so the
+  // JS-set variables never go stale against the CSS dark-mode variables.
+  useEffect(() => {
+    const mm = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    if (!mm) return;
+    const onChange = () => {
+      try {
+        applyTheme(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "{}"));
+      } catch {}
+    };
+    mm.addEventListener?.("change", onChange);
+    return () => mm.removeEventListener?.("change", onChange);
+  }, []);
+
   const saveCollapsed = (
     cMap: Record<string, boolean>,
     aMap: Record<string, boolean>
