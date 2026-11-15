@@ -1968,3 +1968,32 @@ html.rotl.cw #rot {
     animation: none !important;
   }
 }
+
+/* Apps button: link back to the Services Hub */
+.hdr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.appsbtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 20px;
+  background: var(--sc);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--motion-fast) var(--ease-standard);
+}
+
+.appsbtn:hover {
+  background: var(--sch);
+}
