@@ -303,6 +303,28 @@ export default function ChecklistPage() {
   const allCollapsed =
     categories.length > 0 && categories.every((c) => collapsedMap[c.id]);
 
+  const handleExportData = async () => {
+    try {
+      const res = await fetch("/api/export", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      const backup = await res.json();
+      // Device-only preferences live in this browser, so add them here.
+      backup.settings.device.theme = theme;
+      backup.settings.device.collapsedCategories = collapsedMap;
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `church-tech-checklist-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Could not export data. Please try again.");
+    }
+  };
+
   const handleToggleCollapseAll = () => {
     const nextState = !allCollapsed;
     const newMap: Record<string, boolean> = {};
@@ -917,6 +939,10 @@ export default function ChecklistPage() {
           </button>{" "}
           turns them back on for this week. &middot;{" "}
           <Link href="/import">Import data</Link> &middot;{" "}
+          <button type="button" id="exportBtn" onClick={handleExportData}>
+            Export data (JSON)
+          </button>{" "}
+          &middot;{" "}
           <button
             type="button"
             onClick={async () => {

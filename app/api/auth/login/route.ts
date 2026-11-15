@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
     const response = NextResponse.json({ success: true });
     response.cookies.set(COOKIE_NAME, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      // COOKIE_SECURE=false for plain-http LAN hosting (browsers drop Secure cookies over http)
+      secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_COOKIE_MAX_AGE,

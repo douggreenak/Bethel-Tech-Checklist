@@ -1,11 +1,15 @@
 import { neon, NeonQueryFunction } from "@neondatabase/serverless";
 import { drizzle, NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "./schema";
 import fs from "fs";
 import path from "path";
 
 // ─── Global singleton so pg-mem persists across Next.js hot-reload ──────────
 declare global {
+  // eslint-disable-next-line no-var
+  var __pg_pool: Pool | undefined;
   // eslint-disable-next-line no-var
   var __pgmem_db: NeonHttpDatabase<typeof schema> | undefined;
 }
@@ -52,6 +56,12 @@ function createMemoryDb(): NeonHttpDatabase<typeof schema> {
 
 function getDb(): NeonHttpDatabase<typeof schema> {
   const connectionString = process.env.DATABASE_URL;
+  if (connectionString && !/neon\.tech/.test(connectionString)) {
+    // Self-hosted / local Postgres: plain TCP via node-postgres (the Neon HTTP
+    // driver only speaks to Neon's proxy).
+    if (!globalThis.__pg_pool) globalThis.__pg_pool = new Pool({ connectionString, max: 10 });
+    return drizzlePg(globalThis.__pg_pool, { schema }) as unknown as NeonHttpDatabase<typeof schema>;
+  }
   if (connectionString) {
     const client: NeonQueryFunction<boolean, boolean> = neon(connectionString);
     return drizzle(client, { schema });
