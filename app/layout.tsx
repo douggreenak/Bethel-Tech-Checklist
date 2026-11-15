@@ -34,6 +34,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={robotoFlex.variable}>
       <head>
+        {/* Services Hub single sign-on: the login page sends you through the hub, which signs you in and brings you back */}
+        <script src="/sso.js" data-service="bethel-checklist" data-check="path:/login" />
         <script
           dangerouslySetInnerHTML={{
             __html: `

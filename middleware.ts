@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   "/api/auth/login",
   "/api/cron/week",
   "/manifest.webmanifest",
+  "/sso.js",
   "/manifest.json",
   "/favicon.ico",
   "/robots.txt",

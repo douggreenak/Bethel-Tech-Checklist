@@ -961,7 +961,9 @@ export default function ChecklistPage() {
             type="button"
             onClick={async () => {
               await fetch("/api/auth/logout", { method: "POST" });
-              window.location.href = "/login";
+              // Also sign out of the Services Hub; otherwise it would sign us straight back in.
+              const hub = (window as unknown as { __HUB_ORIGIN__?: string }).__HUB_ORIGIN__ ?? `http://${window.location.hostname}:8090`;
+              window.location.href = `${hub}/logout`;
             }}
           >
             Log out
